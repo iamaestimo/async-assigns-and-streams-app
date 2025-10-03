@@ -1,0 +1,50 @@
+<div class="dashboard-container p-6">
+  <h1 class="text-3xl font-bold mb-6">Analytics Dashboard</h1>
+  
+  <!-- Metrics Section -->
+  <section class="mb-8">
+    <h2 class="text-xl font-semibold mb-4">Real-time Metrics</h2>
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+      <div :for={metric <- @metrics} class="bg-white p-4 rounded-lg shadow">
+        <h3 class="text-sm font-medium text-gray-500"><%= metric.name %></h3>
+        <p class="text-2xl font-bold"><%= metric.value %> <span class="text-sm font-normal"><%= metric.unit %></span></p>
+      </div>
+    </div>
+  </section>
+  
+  <!-- Report Section -->
+  <section>
+    <div class="flex justify-between items-center mb-4">
+      <h2 class="text-xl font-semibold">Analytics Report</h2>
+      <button phx-click="refresh_report" class="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded">
+        Refresh Report
+      </button>
+    </div>
+    
+    <div class="bg-white p-6 rounded-lg shadow">
+      <h3 class="text-lg font-medium mb-2"><%= @report.title %></h3>
+      <p class="text-sm text-gray-500 mb-4">Generated at: <%= @report.generated_at %></p>
+      
+      <table class="min-w-full divide-y divide-gray-200">
+        <thead class="bg-gray-50">
+          <tr>
+            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Metric</th>
+            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Value</th>
+            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Change</th>
+          </tr>
+        </thead>
+        <tbody class="bg-white divide-y divide-gray-200">
+          <tr :for={item <- @report.data}>
+            <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900"><%= item.metric %></td>
+            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500"><%= item.value %></td>
+            <td class="px-6 py-4 whitespace-nowrap text-sm">
+              <span class={"inline-flex px-2 py-1 text-xs font-semibold rounded-full #{if String.starts_with?(item.change, "+"), do: "bg-green-100 text-green-800", else: "bg-blue-100 text-blue-800"}"}>
+                <%= item.change %>
+              </span>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
