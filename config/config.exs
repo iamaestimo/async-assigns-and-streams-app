@@ -8,6 +8,7 @@
 import Config
 
 config :analytics_dashboard,
+  ecto_repos: [AnalyticsDashboard.Repo],
   generators: [timestamp_type: :utc_datetime]
 
 # Configures the endpoint

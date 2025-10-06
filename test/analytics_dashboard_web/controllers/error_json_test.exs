@@ -2,7 +2,9 @@ defmodule AnalyticsDashboardWeb.ErrorJSONTest do
   use AnalyticsDashboardWeb.ConnCase, async: true
 
   test "renders 404" do
-    assert AnalyticsDashboardWeb.ErrorJSON.render("404.json", %{}) == %{errors: %{detail: "Not Found"}}
+    assert AnalyticsDashboardWeb.ErrorJSON.render("404.json", %{}) == %{
+             errors: %{detail: "Not Found"}
+           }
   end
 
   test "renders 500" do
