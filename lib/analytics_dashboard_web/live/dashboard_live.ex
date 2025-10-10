@@ -20,6 +20,9 @@ defmodule AnalyticsDashboardWeb.DashboardLive do
       |> assign(:job_listing_data, AsyncResult.loading())
       |> assign(:job_listing_meta, %{page: 1, per_page: hd(@per_page_options), total_entries: 0})
       |> stream(:job_listings, [])
+      |> assign_async(:trending_jobs, fn ->
+        {:ok, %{trending_jobs: JobMarket.get_trending_jobs(limit: 5)}}
+      end)
 
     socket =
       if connected?(socket) do

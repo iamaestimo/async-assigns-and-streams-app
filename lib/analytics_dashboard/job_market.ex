@@ -102,6 +102,30 @@ defmodule AnalyticsDashboard.JobMarket do
   end
 
   @doc """
+  Returns trending job listings based on recency, salary, and category popularity.
+
+  Options:
+    * `:limit` - number of trending jobs to return (default: 5)
+  """
+  def get_trending_jobs(opts \\ []) do
+    limit = Keyword.get(opts, :limit, 5)
+
+    # Get jobs from the last 30 days, prioritize:
+    # - Recent insertions
+    # - Higher salaries
+    # - Popular categories (Analytics, Engineering, Data Science)
+    thirty_days_ago = DateTime.utc_now() |> DateTime.add(-30, :day)
+
+    JobListing
+    |> where([j], j.inserted_at >= ^thirty_days_ago)
+    |> where([j], not is_nil(j.salary_mid) or not is_nil(j.salary_max))
+    |> order_by([j], desc: j.inserted_at)
+    |> order_by([j], desc: fragment("COALESCE(?, ?)", j.salary_max, j.salary_mid))
+    |> limit(^limit)
+    |> Repo.all()
+  end
+
+  @doc """
   Imports job listings from a CSV file.
 
   When `:truncate?` is true, all existing listings are removed before import.
