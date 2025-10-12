@@ -21,7 +21,21 @@ defmodule AnalyticsDashboardWeb.DashboardLive do
       |> assign(:job_listing_meta, %{page: 1, per_page: hd(@per_page_options), total_entries: 0})
       |> stream(:job_listings, [])
       |> assign_async(:trending_jobs, fn ->
-        {:ok, %{trending_jobs: JobMarket.get_trending_jobs(limit: 5)}}
+        # {:ok, %{trending_jobs: JobMarket.get_trending_jobs(limit: 5)}}
+
+        # Record start time
+        start_time = System.monotonic_time(:millisecond)
+
+        result = JobMarket.get_trending_jobs(limit: 20)
+
+        # Calculate duration
+        duration = System.monotonic_time(:millisecond) - start_time
+
+        # Track in AppSignal
+        Appsignal.add_distribution_value("trending_jobs.load_time", duration)
+        Appsignal.increment_counter("trending_jobs.loaded")
+
+        {:ok, %{trending_jobs: result}}
       end)
 
     socket =
