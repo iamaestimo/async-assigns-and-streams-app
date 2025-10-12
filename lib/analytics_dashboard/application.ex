@@ -9,7 +9,9 @@ defmodule AnalyticsDashboard.Application do
   def start(_type, _args) do
     children = [
       AnalyticsDashboardWeb.Telemetry,
-      {DNSCluster, query: Application.get_env(:analytics_dashboard, :dns_cluster_query) || :ignore},
+      AnalyticsDashboard.Repo,
+      {DNSCluster,
+       query: Application.get_env(:analytics_dashboard, :dns_cluster_query) || :ignore},
       {Phoenix.PubSub, name: AnalyticsDashboard.PubSub},
       # Start a worker by calling: AnalyticsDashboard.Worker.start_link(arg)
       # {AnalyticsDashboard.Worker, arg},
